@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Generator Invoice &amp; Kwitansi Satuan Instan</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Left Panel: Input Form -->
+    <aside class="form-panel" aria-label="Panel Pengisian Dokumen">
+      <header class="panel-header">
+        <div class="brand">
+          <div class="brand-icon" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+              <polyline points="14 2 14 8 20 8"></polyline>
+              <line x1="8" y1="13" x2="16" y2="13"></line>
+              <line x1="8" y1="17" x2="13" y2="17"></line>
+            </svg>
+          </div>
+          <div>
+            <h1>Invoice &amp; Kwitansi</h1>
+            <p>Generator satuan instan &amp; siap cetak</p>
+          </div>
+        </div>
+      </header>
+
+      <form id="docForm" class="form-body" novalidate>
+        <!-- Document Type Toggle -->
+        <section class="form-section">
+          <div class="section-title-row">
+            <h2 class="section-title">Jenis Dokumen</h2>
+          </div>
+          <div class="doc-type-toggle" role="radiogroup" aria-label="Pilih Jenis Dokumen">
+            <button type="button" class="toggle-btn active" data-type="INVOICE" aria-pressed="true">
+              <span class="toggle-title">INVOICE</span>
+              <span class="toggle-sub">Tagihan Pembayaran</span>
+            </button>
+            <button type="button" class="toggle-btn" data-type="KWITANSI" aria-pressed="false">
+              <span class="toggle-title">KWITANSI</span>
+              <span class="toggle-sub">Bukti Pembayaran</span>
+            </button>
+          </div>
+        </section>
+
+        <!-- Seller Profile (Auto-saved in LocalStorage) -->
+        <section class="form-section">
+          <div class="section-title-row">
+            <h2 class="section-title">Profil Penjual</h2>
+            <span class="save-badge" id="sellerSaveBadge" title="Tersimpan otomatis di browser">Tersimpan otomatis</span>
+          </div>
+          <div class="field-grid">
+            <div class="field full">
+              <label for="sellerName">Nama Toko / Jasa</label>
+              <input type="text" id="sellerName" placeholder="Contoh: Studio Kreatif Nusantara" autocomplete="organization" />
+            </div>
+            <div class="field full">
+              <label for="sellerContact">Kontak / WhatsApp</label>
+              <input type="text" id="sellerContact" placeholder="Contoh: 0812-3456-7890 / @studiokreatif" />
+            </div>
+            <div class="field full">
+              <label for="sellerPayment">Info Rekening / E-Wallet</label>
+              <textarea id="sellerPayment" rows="2" placeholder="Contoh: BCA 1234567890 a.n. Budi Santoso&#10;GoPay / DANA: 0812-3456-7890"></textarea>
+            </div>
+          </div>
+        </section>
+
+        <!-- Document Details -->
+        <section class="form-section">
+          <div class="section-title-row">
+            <h2 class="section-title">Detail Dokumen</h2>
+          </div>
+          <div class="field-grid two-col">
+            <div class="field">
+              <label for="docNumber">Nomor Dokumen</label>
+              <input type="text" id="docNumber" placeholder="INV-20261127-001" />
+            </div>
+            <div class="field">
+              <label for="docDate">Tanggal Transaksi</label>
+              <input type="date" id="docDate" />
+            </div>
+            <div class="field full" id="invoiceStatusField">
+              <label for="invoiceStatus">Status Tagihan</label>
+              <select id="invoiceStatus">
+                <option value="BELUM LUNAS" selected>BELUM LUNAS</option>
+                <option value="DP / SEBAGIAN">DP / SEBAGIAN</option>
+                <option value="LUNAS">LUNAS</option>
+              </select>
+            </div>
+          </div>
+        </section>
+
+        <!-- Buyer Data -->
+        <section class="form-section">
+          <div class="section-title-row">
+            <h2 class="section-title">Data Pembeli</h2>
+          </div>
+          <div class="field-grid two-col">
+            <div class="field">
+              <label for="buyerName">Nama / Username Pembeli</label>
+              <input type="text" id="buyerName" placeholder="Contoh: Andi Wijaya / @andi_w" />
+            </div>
+            <div class="field">
+              <label for="buyerContact">Kontak <span class="opt">(opsional)</span></label>
+              <input type="text" id="buyerContact" placeholder="Contoh: 0857-xxxx-xxxx" />
+            </div>
+          </div>
+        </section>
+
+        <!-- Transaction Item -->
+        <section class="form-section">
+          <div class="section-title-row">
+            <h2 class="section-title">Rincian Transaksi Satuan</h2>
+          </div>
+          <div class="field-grid two-col">
+            <div class="field full">
+              <label for="itemName">Nama Item / Jasa</label>
+              <input type="text" id="itemName" placeholder="Contoh: Jasa Desain Logo &amp; Brand Kit" />
+            </div>
+            <div class="field full">
+              <label for="itemDesc">Deskripsi Singkat <span class="opt">(opsional)</span></label>
+              <input type="text" id="itemDesc" placeholder="Contoh: Revisi 3x, file master AI/SVG/PNG" />
+            </div>
+            <div class="field">
+              <label for="itemPrice">Harga Satuan</label>
+              <div class="input-prefix">
+                <span>Rp</span>
+                <input type="text" id="itemPrice" inputmode="numeric" placeholder="0" value="0" />
+              </div>
+            </div>
+            <div class="field">
+              <label for="itemQty">Jumlah / Qty</label>
+              <input type="number" id="itemQty" min="1" step="1" value="1" />
+            </div>
+            <div class="field full">
+              <label for="itemDiscount">Diskon <span class="opt">(nominal Rp)</span></label>
+              <div class="input-prefix">
+                <span>Rp</span>
+                <input type="text" id="itemDiscount" inputmode="numeric" placeholder="0" value="0" />
+              </div>
+            </div>
+          </div>
+
+          <div class="calc-summary" aria-live="polite">
+            <div class="calc-row">
+              <span>Subtotal</span>
+              <span id="formSubtotal">Rp 0</span>
+            </div>
+            <div class="calc-row">
+              <span>Diskon</span>
+              <span id="formDiscount">- Rp 0</span>
+            </div>
+            <div class="calc-row total">
+              <span>Total Bayar</span>
+              <span id="formTotal">Rp 0</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- Notes -->
+        <section class="form-section">
+          <div class="section-title-row">
+            <h2 class="section-title">Catatan Tambahan <span class="opt">(opsional)</span></h2>
+          </div>
+          <div class="field">
+            <textarea id="docNotes" rows="2" placeholder="Contoh: Terima kasih atas orderannya!"></textarea>
+          </div>
+        </section>
+      </form>
+
+      <!-- Action Footer -->
+      <footer class="panel-footer">
+        <button type="button" id="resetBtn" class="btn btn-secondary">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="1 4 1 10 7 10"></polyline>
+            <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"></path>
+          </svg>
+          Reset Form
+        </button>
+        <button type="button" id="printBtn" class="btn btn-primary">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="6 9 6 2 18 2 18 9"></polyline>
+            <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path>
+            <rect x="6" y="14" width="12" height="8"></rect>
+          </svg>
+          Cetak / Simpan PDF
+        </button>
+      </footer>
+    </aside>
+
+    <!-- Right Panel: Live Document Preview -->
+    <main class="preview-panel" aria-label="Pratinjau Dokumen">
+      <div class="preview-topbar">
+        <span class="preview-label">
+          <span class="live-dot" aria-hidden="true"></span>
+          Live Preview Dokumen
+        </span>
+        <span class="paper-hint">Format A4 / Siap Cetak PDF</span>
+      </div>
+
+      <div class="preview-stage">
+        <article class="document-paper" id="documentPaper">
+          <!-- Header -->
+          <header class="doc-header">
+            <div class="doc-seller">
+              <h2 class="doc-seller-name" id="prevSellerName">Nama Toko / Jasa Anda</h2>
+              <p class="doc-seller-contact" id="prevSellerContact">Kontak / WhatsApp</p>
+            </div>
+            <div class="doc-meta-right">
+              <span class="doc-type-heading" id="prevDocType">INVOICE</span>
+              <div class="doc-status-wrap" id="prevStatusWrap">
+                <span class="status-badge unpaid" id="prevStatusBadge">BELUM LUNAS</span>
+              </div>
+            </div>
+          </header>
+
+          <div class="doc-divider"></div>
+
+          <!-- Info Row: Buyer & Document Meta -->
+          <section class="doc-info-grid">
+            <div class="doc-info-block">
+              <span class="info-label" id="prevBuyerLabel">Ditagihkan Kepada:</span>
+              <p class="info-primary" id="prevBuyerName">Nama / Username Pembeli</p>
+              <p class="info-secondary" id="prevBuyerContact"></p>
+            </div>
+            <div class="doc-info-block align-right">
+              <div class="meta-pair">
+                <span class="info-label">No. Dokumen</span>
+                <span class="info-mono" id="prevDocNumber">INV-20261127-001</span>
+              </div>
+              <div class="meta-pair">
+                <span class="info-label">Tanggal</span>
+                <span class="info-value" id="prevDocDate">27 November 2026</span>
+              </div>
+            </div>
+          </section>
+
+          <!-- Official Receipt Box (Shown only for KWITANSI) -->
+          <section class="receipt-statement" id="prevReceiptBox" hidden>
+            <div class="receipt-stamp-row">
+              <div class="receipt-text">
+                <p>
+                  Telah terima dari <strong id="prevReceiptFrom">Pembeli</strong> sejumlah uang sebesar
+                  <strong class="receipt-amount" id="prevReceiptAmount">Rp 0</strong>
+                  untuk pembayaran <strong id="prevReceiptFor">Item / Jasa</strong>.
+                </p>
+                <p class="receipt-terbilang" id="prevReceiptTerbilang"></p>
+              </div>
+              <div class="lunas-stamp" aria-label="Stempel Lunas">
+                <span>LUNAS</span>
+              </div>
+            </div>
+          </section>
+
+          <!-- Item Table -->
+          <section class="doc-table-wrap">
+            <table class="doc-table">
+              <thead>
+                <tr>
+                  <th class="col-item">Deskripsi Item / Jasa</th>
+                  <th class="col-price">Harga Satuan</th>
+                  <th class="col-qty">Qty</th>
+                  <th class="col-total">Jumlah</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td class="col-item">
+                    <div class="item-title" id="prevItemName">Nama Item / Jasa</div>
+                    <div class="item-desc" id="prevItemDesc"></div>
+                  </td>
+                  <td class="col-price" id="prevItemPrice">Rp 0</td>
+                  <td class="col-qty" id="prevItemQty">1</td>
+                  <td class="col-total" id="prevSubtotalCell">Rp 0</td>
+                </tr>
+              </tbody>
+            </table>
+          </section>
+
+          <!-- Totals & Payment Info -->
+          <section class="doc-bottom-grid">
+            <div class="doc-payment-box" id="prevPaymentBox">
+              <span class="info-label">Metode Pembayaran / Rekening</span>
+              <pre class="payment-details" id="prevSellerPayment">Belum ada info rekening / e-wallet.</pre>
+            </div>
+
+            <div class="doc-totals-box">
+              <div class="total-line">
+                <span>Subtotal</span>
+                <span id="prevSubtotal">Rp 0</span>
+              </div>
+              <div class="total-line" id="prevDiscountRow">
+                <span>Diskon</span>
+                <span id="prevDiscount">- Rp 0</span>
+              </div>
+              <div class="total-line grand-total">
+                <span id="prevTotalLabel">Total Tagihan</span>
+                <span id="prevTotal">Rp 0</span>
+              </div>
+            </div>
+          </section>
+
+          <!-- Notes & Footer -->
+          <footer class="doc-footer">
+            <div class="doc-notes-box" id="prevNotesBox">
+              <span class="info-label">Catatan</span>
+              <p id="prevNotes">Terima kasih atas orderannya!</p>
+            </div>
+            <div class="doc-sign-box">
+              <span class="info-label">Hormat kami,</span>
+              <p class="sign-name" id="prevSignName">Nama Toko / Jasa Anda</p>
+            </div>
+          </footer>
+        </article>
+      </div>
+    </main>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
